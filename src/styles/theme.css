@@ -1,0 +1,135 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Design tokens — the single place to rebrand the application.
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Components never use raw colors: they use semantic utilities generated from
+ *  these variables (bg-primary, text-muted-foreground, border-border, …).
+ *  To rebrand: change the BRAND block (and the dark-mode BRAND block below).
+ *  Fonts live in src/config/fonts.ts; app name, logo and SEO in src/config/site.ts.
+ *  Each color has a matching *-foreground that keeps WCAG AA contrast on it.
+ */
+
+:root {
+  /* ── Brand ─────────────────────────────────────────────────────────────── */
+  --primary: #0f6f7a; /* "Lagoon": buttons, links, focus, active navigation */
+  --primary-foreground: #ffffff;
+  --primary-soft: #e3f1f2; /* tinted backgrounds for selected / active states */
+  --signal: #d9822b; /* warm accent, used sparingly (badges, highlights) */
+  --signal-foreground: #1f1306;
+
+  /* ── Neutrals ──────────────────────────────────────────────────────────── */
+  --background: #f6f8f8; /* app canvas ("paper") */
+  --foreground: #0f1a1f; /* primary text ("ink") */
+  --card: #ffffff;
+  --card-foreground: #0f1a1f;
+  --popover: #ffffff;
+  --popover-foreground: #0f1a1f;
+  --secondary: #e9eff0;
+  --secondary-foreground: #12262b;
+  --muted: #eef2f2;
+  --muted-foreground: #56676c;
+  --accent: #e8efef; /* hover / highlighted surfaces */
+  --accent-foreground: #0f1a1f;
+  --border: #dce3e4;
+  --input: #ccd6d8;
+  --ring: #0f6f7a;
+  --overlay: rgb(11 18 21 / 0.42); /* behind dialogs and drawers */
+
+  /* ── Semantic ──────────────────────────────────────────────────────────── */
+  --destructive: #b53b27;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fbeae6;
+  --success: #1a744d;
+  --success-foreground: #ffffff;
+  --success-soft: #e4f3eb;
+  --warning: #94590b;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fbf0dc;
+  --info: #2a62a6;
+  --info-foreground: #ffffff;
+  --info-soft: #e6eef8;
+
+  /* ── Admin sidebar ─────────────────────────────────────────────────────── */
+  --sidebar: #fbfcfc;
+  --sidebar-foreground: #33454a;
+  --sidebar-accent: #edf2f2;
+  --sidebar-accent-foreground: #0f1a1f;
+  --sidebar-border: #e2e8e9;
+
+  /* ── Shape & depth ─────────────────────────────────────────────────────── */
+  --radius: 0.625rem; /* base radius; sm/md/lg/xl are derived in globals.css */
+  --shadow-color: 196 40% 10%;
+  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.05);
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 3px hsl(var(--shadow-color) / 0.04);
+  --shadow-md:
+    0 2px 4px -2px hsl(var(--shadow-color) / 0.06), 0 6px 14px -4px hsl(var(--shadow-color) / 0.08);
+  --shadow-lg:
+    0 4px 10px -4px hsl(var(--shadow-color) / 0.08),
+    0 18px 40px -12px hsl(var(--shadow-color) / 0.18);
+
+  /* ── Signature: blueprint dot grid (public hero, auth panel) ───────────── */
+  --grid-dot: color-mix(in oklab, var(--primary) 22%, transparent);
+
+  /* ── Layout ────────────────────────────────────────────────────────────── */
+  --header-height: 3.5rem;
+  --sidebar-width: 16rem;
+  --sidebar-width-collapsed: 4.25rem;
+  --content-max-width: 80rem;
+}
+
+.dark {
+  /* ── Brand ─────────────────────────────────────────────────────────────── */
+  --primary: #3fb4bf;
+  --primary-foreground: #04252a;
+  --primary-soft: #0f2c31;
+  --signal: #eda05a;
+  --signal-foreground: #2a1603;
+
+  /* ── Neutrals ──────────────────────────────────────────────────────────── */
+  --background: #0b1215;
+  --foreground: #e4ecee;
+  --card: #10191d;
+  --card-foreground: #e4ecee;
+  --popover: #131d21;
+  --popover-foreground: #e4ecee;
+  --secondary: #1a262a;
+  --secondary-foreground: #d6e1e3;
+  --muted: #162024;
+  --muted-foreground: #8d9ea3;
+  --accent: #1a272b;
+  --accent-foreground: #e4ecee;
+  --border: #213034;
+  --input: #2b3b40;
+  --ring: #3fb4bf;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  /* ── Semantic ──────────────────────────────────────────────────────────── */
+  --destructive: #e8664f;
+  --destructive-foreground: #2b0a04;
+  --destructive-soft: #2c1512;
+  --success: #49c28b;
+  --success-foreground: #042016;
+  --success-soft: #10261d;
+  --warning: #e2a74a;
+  --warning-foreground: #2a1a02;
+  --warning-soft: #2a2010;
+  --info: #6ea3e6;
+  --info-foreground: #061a33;
+  --info-soft: #122033;
+
+  /* ── Admin sidebar ─────────────────────────────────────────────────────── */
+  --sidebar: #0d1518;
+  --sidebar-foreground: #a9b8bc;
+  --sidebar-accent: #172226;
+  --sidebar-accent-foreground: #e4ecee;
+  --sidebar-border: #1c292d;
+
+  /* ── Depth ─────────────────────────────────────────────────────────────── */
+  --shadow-color: 200 50% 2%;
+  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.4);
+  --shadow-sm: 0 1px 3px hsl(var(--shadow-color) / 0.45);
+  --shadow-md: 0 6px 16px -4px hsl(var(--shadow-color) / 0.55);
+  --shadow-lg: 0 20px 44px -12px hsl(var(--shadow-color) / 0.7);
+
+  --grid-dot: color-mix(in oklab, var(--primary) 18%, transparent);
+}
