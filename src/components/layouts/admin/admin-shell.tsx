@@ -37,6 +37,8 @@ export interface AdminShellProps {
   onSignOut?: () => void;
   notifications?: readonly MenuNotification[];
   onMarkAllNotificationsRead?: () => void;
+  /** Your own notification control (e.g. one connected to the API); replaces `notifications`. */
+  notificationSlot?: ReactNode;
   /** Initial collapsed state (read from the cookie by the server layout, so there is no flash). */
   defaultCollapsed?: boolean;
   /** Extra header content (e.g. a global search). */
@@ -56,6 +58,7 @@ export function AdminShell({
   onSignOut,
   notifications,
   onMarkAllNotificationsRead,
+  notificationSlot,
   defaultCollapsed = false,
   headerSlot,
 }: AdminShellProps) {
@@ -182,7 +185,8 @@ export function AdminShell({
           </div>
           {headerSlot}
           <div className="flex items-center gap-0.5">
-            {features.notifications && notifications && (
+            {features.notifications && notificationSlot}
+            {features.notifications && !notificationSlot && notifications && (
               <NotificationMenu
                 notifications={notifications}
                 {...(onMarkAllNotificationsRead

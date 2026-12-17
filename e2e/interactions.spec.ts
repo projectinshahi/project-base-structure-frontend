@@ -120,6 +120,30 @@ test.describe('showcase components', () => {
   });
 });
 
+test.describe('showcase reference', () => {
+  test('search narrows the reference and the copy button copies the import', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/showcase');
+    const search = page.getByRole('searchbox', { name: 'Search components' });
+    await search.fill('one time code');
+    await expect(page.getByRole('heading', { name: 'OtpInput' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Button', exact: true })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Copy OtpInput import' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      "import { OtpInput } from '@/components/shared/otp-input';",
+    );
+
+    await search.fill('zzzz');
+    await expect(page.getByText('Nothing matches “zzzz”')).toBeVisible();
+    await page.getByRole('button', { name: 'Show all components' }).click();
+    await expect(page.getByRole('heading', { name: 'Button', exact: true })).toBeVisible();
+  });
+});
+
 test.describe('status pages', () => {
   test('unknown routes return 404 and /forbidden returns 403', async ({ request }) => {
     expect((await request.get('/this-page-does-not-exist')).status()).toBe(404);

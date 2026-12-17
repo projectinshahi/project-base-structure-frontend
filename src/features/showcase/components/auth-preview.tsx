@@ -21,7 +21,7 @@ const schema = z.object({
 });
 type Values = z.input<typeof schema>;
 
-/** Sample sign-in form for reviewing the auth layout. The real form arrives in Phase 6. */
+/** Sample sign-in form for reviewing the auth layout. The working form is at /login. */
 export function AuthPreview() {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -29,7 +29,7 @@ export function AuthPreview() {
   });
   const onSubmit = form.handleSubmit(async () => {
     await new Promise((r) => setTimeout(r, 900));
-    toast.info('Sign-in is connected in Phase 6.');
+    toast.info('This is a layout preview. Sign in at /login.');
   });
 
   return (

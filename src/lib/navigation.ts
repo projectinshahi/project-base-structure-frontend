@@ -43,3 +43,19 @@ export function buildBreadcrumbs(pathname: string, groups: readonly NavGroup[]):
     return index === segments.length - 1 ? { title } : { title, href };
   });
 }
+
+/**
+ * A post-sign-in destination from `?next=`: only same-origin paths ("/users?page=2"), never
+ * "//evil.example" or "https://…" (open-redirect protection). Anything else → `fallback`.
+ */
+export function safeNextPath(raw: string | null | undefined, fallback: string): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\'))
+    return fallback;
+  try {
+    const url = new URL(raw, 'http://local.invalid');
+    if (url.origin !== 'http://local.invalid') return fallback;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
+}

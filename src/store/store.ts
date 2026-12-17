@@ -1,9 +1,11 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { api } from './api';
+import { authSlice } from './auth-slice';
 
 const rootReducer = combineReducers({
   [api.reducerPath]: api.reducer,
+  [authSlice.name]: authSlice.reducer,
 });
 
 /** A new store per request on the server and one per browser tab (Next.js App Router). */

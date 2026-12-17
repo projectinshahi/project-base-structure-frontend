@@ -21,6 +21,17 @@ export const envSchema = z.object({
   ),
   /** Optional override of `site.name` per deployment (e.g. "Acme Admin (staging)"). */
   NEXT_PUBLIC_APP_NAME: z.preprocess(emptyToUndefined, z.string().trim().max(60).optional()),
+  /**
+   * Show the sign-up page and links. Match the backend's AUTH_REGISTRATION_ENABLED; the backend
+   * refuses registration on its own when it is off.
+   */
+  NEXT_PUBLIC_REGISTRATION_ENABLED: z.preprocess(
+    emptyToUndefined,
+    z
+      .enum(['true', 'false'], 'must be true or false')
+      .default('true')
+      .transform((v) => v === 'true'),
+  ),
 });
 
 export type PublicEnv = z.infer<typeof envSchema>;
@@ -38,6 +49,7 @@ export const env = parseEnv({
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
   NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
+  NEXT_PUBLIC_REGISTRATION_ENABLED: process.env.NEXT_PUBLIC_REGISTRATION_ENABLED,
 });
 
 export const isDevelopment = process.env.NODE_ENV === 'development';

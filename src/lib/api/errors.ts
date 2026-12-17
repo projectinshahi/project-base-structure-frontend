@@ -19,7 +19,31 @@ const isErrorBody = (data: unknown): data is ApiErrorBody =>
   (data as { success?: unknown }).success === false &&
   typeof (data as { error?: { message?: unknown } }).error?.message === 'string';
 
+export const isApiError = (value: unknown): value is ApiError =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as ApiError).status === 'number' &&
+  typeof (value as ApiError).code === 'string' &&
+  typeof (value as ApiError).fieldErrors === 'object';
+
+/**
+ * The backend (or the proxy in front of it) can't be reached: no response, a gateway error,
+ * the backend's own 503, or a 500 that didn't come from the backend (no error envelope).
+ * Different from an authentication failure: the session may still be valid.
+ */
+export function isUnavailableError(error: ApiError): boolean {
+  return (
+    error.status === 0 ||
+    error.status === 502 ||
+    error.status === 503 ||
+    error.status === 504 ||
+    error.code === 'SERVICE_UNAVAILABLE' ||
+    (error.status === 500 && error.code === 'UNKNOWN_ERROR')
+  );
+}
+
 export function normalizeApiError(error: unknown): ApiError {
+  if (isApiError(error)) return error;
   if (isAxiosError(error)) {
     const status = error.response?.status ?? 0;
     const body: unknown = error.response?.data;

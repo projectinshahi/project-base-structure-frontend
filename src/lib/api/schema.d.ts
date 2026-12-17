@@ -167,7 +167,7 @@ export interface paths {
         put?: never;
         /**
          * Register a new account
-         * @description Enabled by AUTH_REGISTRATION_ENABLED. Enumeration-safe: always 202.
+         * @description Enumeration-safe: always 202 while enabled. 403 FORBIDDEN when AUTH_REGISTRATION_ENABLED=false.
          */
         post: operations["postAuthRegister"];
         delete?: never;
@@ -1536,6 +1536,25 @@ export interface operations {
                      *             "message": "Enter a valid email address"
                      *           }
                      *         ]
+                     *       },
+                     *       "requestId": "0193c1d2-7a5e-7c3b-9f00-123456789abc"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authenticated but not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "error": {
+                     *         "code": "FORBIDDEN",
+                     *         "message": "Authenticated but not allowed"
                      *       },
                      *       "requestId": "0193c1d2-7a5e-7c3b-9f00-123456789abc"
                      *     }

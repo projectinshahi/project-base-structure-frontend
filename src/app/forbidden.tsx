@@ -9,7 +9,9 @@ export const metadata: Metadata = { title: 'Access denied', robots: { index: fal
 
 /**
  * 403 UI, rendered with HTTP 403 when a server component calls `forbidden()` from next/navigation
- * (enabled by `experimental.authInterrupts`). Phase 6 route guards call it.
+ * (enabled by `experimental.authInterrupts`). The access token lives only in browser memory, so
+ * server components can't see permissions today: client pages use <RequirePermission>, which shows
+ * the same message inline (<AccessDenied>). Kept for server-side checks you add later.
  */
 export default function Forbidden() {
   return (

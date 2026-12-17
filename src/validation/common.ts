@@ -17,3 +17,11 @@ export const nameSchema = z
 
 export const requiredText = (label: string, max = 200) =>
   z.string().trim().min(1, `Enter ${label}`).max(max, `Use at most ${max.toString()} characters`);
+
+/** International phone number in E.164 (the value PhoneInput produces). */
+export const phoneSchema = z
+  .string()
+  .regex(/^\+[1-9]\d{7,14}$/, 'Enter a valid phone number, including the country code');
+
+/** Six-digit one-time code (OtpInput). */
+export const otpSchema = z.string().regex(/^\d{6}$/, 'Enter the 6-digit code');

@@ -12,7 +12,7 @@ import { PublicHeader } from './public-header';
 export function PublicLayout({
   children,
   navigation = publicNavigation,
-  cta = { title: 'Open dashboard', href: routes.dashboard },
+  cta = { title: 'Sign in', href: routes.login },
 }: {
   children: ReactNode;
   navigation?: readonly NavItem[];

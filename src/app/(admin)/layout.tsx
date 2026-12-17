@@ -1,10 +1,15 @@
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
-import { AdminShell } from '@/components/layouts/admin/admin-shell';
+import { AuthGuard } from '@/components/auth/auth-guard';
 import { SIDEBAR_COOKIE } from '@/constants/storage';
+import { AppShell } from './app-shell';
 
-// Phase 6 adds the session (user, permissions, sign-out) and the route guard here.
+/** The signed-in area: every page here needs a session (restored on load by AuthGuard). */
 export default async function Layout({ children }: { children: ReactNode }) {
   const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === 'true';
-  return <AdminShell defaultCollapsed={collapsed}>{children}</AdminShell>;
+  return (
+    <AuthGuard>
+      <AppShell defaultCollapsed={collapsed}>{children}</AppShell>
+    </AuthGuard>
+  );
 }

@@ -98,7 +98,7 @@ export function AdminPreview({
       defaultCollapsed={defaultCollapsed}
       user={{ name: 'Maria Lindqvist', email: 'maria@example.com' }}
       userLinks={[{ title: 'Profile', href: `${base}/settings`, icon: User }]}
-      onSignOut={() => toast.info('Sign-out is connected in Phase 6.')}
+      onSignOut={() => toast.info('This is a layout preview with sample data.')}
       notifications={notifications}
       onMarkAllNotificationsRead={() =>
         setNotifications((n) => n.map((x) => ({ ...x, read: true })))

@@ -22,3 +22,6 @@ export const axiosBaseQuery: BaseQueryFn<AxiosQueryArgs, unknown, ApiError> = as
     return { error: normalizeApiError(error) };
   }
 };
+
+/** `transformResponse` for the success envelope: `{ success, data }` → `data`. */
+export const unwrapData = <T>(response: { data: T }): T => response.data;

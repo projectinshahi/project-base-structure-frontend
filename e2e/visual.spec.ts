@@ -1,20 +1,32 @@
 import { expect, test } from '@playwright/test';
+import { createMockApi } from './support/mock-api';
 
 /**
  * Screenshots of every layout at four widths in light and dark (saved to e2e/screenshots, not
- * committed), and a horizontal-overflow check on each.
+ * committed), and a horizontal-overflow check on each. Signed-in pages use the mock API
+ * (e2e/support/mock-api.ts) with an existing session.
  */
 const WIDTHS = [375, 768, 1024, 1440] as const;
 const THEMES = ['light', 'dark'] as const;
 const PAGES = [
   { name: 'home', path: '/' },
-  { name: 'dashboard', path: '/dashboard' },
+  { name: 'login', path: '/login' },
+  { name: 'register', path: '/register' },
+  { name: 'forgot-password', path: '/forgot-password' },
+  { name: 'reset-password', path: '/reset-password?token=valid-reset-token' },
+  { name: 'dashboard', path: '/dashboard', signedIn: true },
+  { name: 'users', path: '/users', signedIn: true },
+  { name: 'roles', path: '/roles', signedIn: true },
+  { name: 'audit-logs', path: '/audit-logs', signedIn: true },
+  { name: 'notifications', path: '/notifications', signedIn: true },
+  { name: 'profile', path: '/profile', signedIn: true },
+  { name: 'settings', path: '/settings', signedIn: true },
   { name: 'showcase', path: '/showcase' },
   { name: 'admin-preview', path: '/showcase/admin' },
   { name: 'auth-preview', path: '/showcase/auth' },
   { name: '404', path: '/this-page-does-not-exist' },
   { name: '403', path: '/forbidden' },
-] as const;
+] as const satisfies readonly { name: string; path: string; signedIn?: boolean }[];
 
 for (const theme of THEMES) {
   for (const width of WIDTHS) {
@@ -23,7 +35,11 @@ for (const theme of THEMES) {
 
       for (const p of PAGES) {
         test(p.name, async ({ page }) => {
+          const api = createMockApi();
+          await api.install(page.context());
+          api.state.signedIn = 'signedIn' in p;
           await page.goto(p.path);
+          await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
           await page.waitForLoadState('networkidle');
           // Hide the Next.js dev indicator so it doesn't appear in the screenshots.
           await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });

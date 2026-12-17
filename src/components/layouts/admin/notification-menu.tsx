@@ -1,6 +1,7 @@
 'use client';
 
 import { Bell, BellOff } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -18,16 +19,27 @@ export interface MenuNotification {
 /** Bell with unread count and the latest notifications (data comes from the caller). */
 export function NotificationMenu({
   notifications,
+  unreadCount,
   onMarkAllRead,
   onOpenNotification,
+  open,
+  onOpenChange,
+  footer,
 }: {
   notifications: readonly MenuNotification[];
+  /** Total unread on the server; defaults to the unread items in `notifications`. */
+  unreadCount?: number;
   onMarkAllRead?: () => void;
   onOpenNotification?: (notification: MenuNotification) => void;
+  /** Controlled open state (optional). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** E.g. a "View all" link. */
+  footer?: ReactNode;
 }) {
-  const unread = notifications.filter((n) => !n.read).length;
+  const unread = unreadCount ?? notifications.filter((n) => !n.read).length;
   return (
-    <Popover>
+    <Popover {...(open !== undefined ? { open } : {})} {...(onOpenChange ? { onOpenChange } : {})}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -95,6 +107,7 @@ export function NotificationMenu({
             </ul>
           </ScrollArea>
         )}
+        {footer && <div className="border-t px-2 py-1.5">{footer}</div>}
       </PopoverContent>
     </Popover>
   );

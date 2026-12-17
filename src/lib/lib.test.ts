@@ -11,6 +11,7 @@ describe('parseEnv', () => {
     expect(parseEnv({ NEXT_PUBLIC_API_BASE_URL: ' ' })).toEqual({
       NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
       NEXT_PUBLIC_API_BASE_URL: '/api/v1',
+      NEXT_PUBLIC_REGISTRATION_ENABLED: true,
     });
   });
   it('accepts an absolute API URL and rejects anything else', () => {
