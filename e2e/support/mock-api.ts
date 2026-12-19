@@ -20,6 +20,7 @@ const ALL = [
   'roles:delete',
   'audit:read',
   'files:upload',
+  ...['read', 'create', 'update', 'delete'].map((a) => `categories:${a}`), // sample module
 ];
 
 const iso = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
@@ -141,6 +142,18 @@ export function createMockApi(options: MockApiOptions = {}) {
     userAgent: 'Mozilla/5.0',
     requestId: `req-${i.toString()}`,
     createdAt: iso(i * 37 + 3),
+  }));
+
+  // Sample module
+  const categories = Array.from({ length: 12 }, (_, i) => ({
+    id: uuid(800 + i),
+    name: `Category ${(i + 1).toString().padStart(2, '0')}`,
+    slug: `category-${(i + 1).toString().padStart(2, '0')}`,
+    description: i % 3 ? null : 'A short description of what belongs here',
+    isActive: i % 5 !== 4,
+    createdBy: null,
+    createdAt: iso(60 * 24 * (20 - i)),
+    updatedAt: iso(60 * (i + 1)),
   }));
 
   const state = {
@@ -434,6 +447,49 @@ export function createMockApi(options: MockApiOptions = {}) {
       if (!n) return fail(route, 404, 'NOT_FOUND', 'Notification not found');
       n.readAt ??= new Date().toISOString();
       return ok(route, n);
+    }
+
+    // Sample module
+    const categoryMatch = /^\/categories(?:\/([^/]+))?$/.exec(path);
+    if (categoryMatch) {
+      const action = { GET: 'read', POST: 'create', PATCH: 'update', DELETE: 'delete' }[method];
+      if (need(`categories:${action ?? ''}`)) return;
+      if (method === 'GET') {
+        const q = url.searchParams.get('q')?.toLowerCase();
+        const isActive = url.searchParams.get('isActive');
+        const rows = categories
+          .filter((c) => !q || `${c.name} ${c.slug}`.toLowerCase().includes(q))
+          .filter((c) => !isActive || String(c.isActive) === isActive)
+          .toSorted((a, b) => a.name.localeCompare(b.name));
+        return paged(route, rows, url);
+      }
+      const current = categories.find((c) => c.id === categoryMatch[1]);
+      if (method === 'POST') {
+        const name = String(body.name);
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const message = 'A category with this name already exists';
+        if (categories.some((c) => c.slug === slug))
+          return fail(route, 409, 'CONFLICT', message, [{ field: 'name', message }]);
+        const now = new Date().toISOString();
+        const category = {
+          id: uuid(850 + categories.length),
+          name,
+          slug,
+          description: (body.description as string | null | undefined) ?? null,
+          isActive: body.isActive !== false,
+          createdBy: null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        categories.push(category);
+        return ok(route, category, 201);
+      }
+      if (!current) return fail(route, 404, 'NOT_FOUND', 'Category not found');
+      if (method === 'DELETE') {
+        categories.splice(categories.indexOf(current), 1);
+        return route.fulfill({ status: 204 });
+      }
+      return ok(route, Object.assign(current, body));
     }
 
     if (method === 'GET' && path === '/audit-logs') {

@@ -17,13 +17,16 @@ const PAGES = [
   { name: 'dashboard', path: '/dashboard', signedIn: true },
   { name: 'users', path: '/users', signedIn: true },
   { name: 'roles', path: '/roles', signedIn: true },
+  { name: 'categories', path: '/categories', signedIn: true }, // sample module
   { name: 'audit-logs', path: '/audit-logs', signedIn: true },
   { name: 'notifications', path: '/notifications', signedIn: true },
   { name: 'profile', path: '/profile', signedIn: true },
   { name: 'settings', path: '/settings', signedIn: true },
+  // Development-only showcase
   { name: 'showcase', path: '/showcase' },
   { name: 'admin-preview', path: '/showcase/admin' },
   { name: 'auth-preview', path: '/showcase/auth' },
+  // Error pages
   { name: '404', path: '/this-page-does-not-exist' },
   { name: '403', path: '/forbidden' },
 ] as const satisfies readonly { name: string; path: string; signedIn?: boolean }[];

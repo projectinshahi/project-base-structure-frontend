@@ -5,6 +5,7 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
+  Tags,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -26,6 +27,13 @@ export const adminNavigation: readonly NavGroup[] = [
     items: [
       { title: 'Dashboard', href: routes.dashboard, icon: LayoutDashboard, exact: true },
       { title: 'Notifications', href: routes.notifications, icon: Bell },
+    ],
+  },
+  {
+    title: 'Content',
+    items: [
+      // Sample module
+      { title: 'Categories', href: routes.categories, icon: Tags, permission: 'categories:read' },
     ],
   },
   {

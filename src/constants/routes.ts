@@ -13,6 +13,7 @@ export const routes = {
   roles: '/roles',
   auditLogs: '/audit-logs',
   notifications: '/notifications',
+  categories: '/categories', // sample module
   profile: '/profile',
   settings: '/settings',
   forbidden: '/forbidden',

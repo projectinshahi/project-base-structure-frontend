@@ -9,6 +9,6 @@ import { axiosBaseQuery } from '@/lib/api/base-query';
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: axiosBaseQuery,
-  tagTypes: ['User', 'Role', 'Permission', 'Notification', 'AuditLog'],
+  tagTypes: ['User', 'Role', 'Permission', 'Notification', 'AuditLog', 'Category'],
   endpoints: () => ({}),
 });
