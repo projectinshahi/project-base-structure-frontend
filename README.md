@@ -2,7 +2,7 @@
 
 A reusable web app to start new projects from: **Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Redux Toolkit**.
 
-You get a design system you can rebrand in one file, a public site, sign-in pages and an admin area with users, roles, notifications and audit log, plus the tables, forms and dialogs to build your own pages. It works with `company-backend-starter`.
+You get a design system you can rebrand in one file, a public site, sign-in pages and an admin area with users, roles, notifications and audit log, plus the tables, forms and dialogs to build your own pages. It works with [the backend starter](https://github.com/projectinshahi/project-base-structure-backend).
 
 > **Status.** Unit, component and browser tests and the production build are verified **against a mock of the API**. The app has **not been tested against the real backend with a database yet** ([TESTING.md](TESTING.md#what-these-tests-cant-tell-you)).
 
@@ -28,7 +28,7 @@ npm run setup             # creates .env.local
 npm run dev               # http://localhost:3000
 ```
 
-The public page and the component showcase at http://localhost:3000/showcase work right away. To **sign in**, also run `company-backend-starter` on port 4000 with a database; see its README.
+The public page and the component showcase at http://localhost:3000/showcase work right away. To **sign in**, also run [the backend starter](https://github.com/projectinshahi/project-base-structure-backend) on port 4000 with a database; see its README.
 
 The commands you use every day are in [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md#commands). Run `npm run verify` before every push.
 

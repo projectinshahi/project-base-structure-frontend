@@ -113,8 +113,8 @@ Interaction rules every component follows:
    `:root` and `.dark`:
    - set `--primary` to your main brand color and `--primary-foreground` to readable text on it;
    - set `--primary-soft` to a very light tint (or a very dark one, for dark mode);
-   - set `--ring` to match `--primary`;
-   - optionally set `--signal`.
+   - set `--ring` to match `--primary` (it is in the _Neutrals_ block);
+   - optionally set `--signal`, and `--signal-foreground` to readable text on it.
 
    Adjust neutrals only if the brand needs a warmer or cooler gray. Run `npm test` to check contrast.
 

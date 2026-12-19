@@ -83,7 +83,7 @@ cd acme-web && claude
 | when Claude finishes       | `on-stop.mjs`         | If code changed: type check and the tests related to the changed files                   |
 
 - Claude Code asks you to trust the folder the first time. Read `.claude/` before you agree, as with any repository.
-- Turn the formatting and test hooks off for a session with `CLAUDE_HOOKS=off claude`. Secret protection stays on.
+- Turn the formatting and test hooks off for one session with `CLAUDE_HOOKS=off claude`, or for good, only for you, with `{ "env": { "CLAUDE_HOOKS": "off" } }` in `.claude/settings.local.json`. Secret protection stays on.
 - Personal settings belong in `.claude/settings.local.json`, which Git ignores.
 - The hooks are a safety net, not a security boundary.
 

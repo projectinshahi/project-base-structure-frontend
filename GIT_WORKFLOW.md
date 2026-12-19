@@ -70,7 +70,7 @@ Backend and frontend are versioned separately. For a change that needs both:
 A repository created from a template has no link to it. To take over a later fix, add the starter as a second remote and pick the commit:
 
 ```bash
-git remote add starter https://github.com/<your-org>/company-frontend-starter.git
+git remote add starter https://github.com/projectinshahi/project-base-structure-frontend.git
 git fetch starter
 git cherry-pick <commit>
 ```

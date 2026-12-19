@@ -17,7 +17,22 @@ You need: [Git](https://git-scm.com), [nvm](https://github.com/nvm-sh/nvm), acce
 
 ### 1. Create two repositories from the templates
 
-On GitHub, open `company-frontend-starter` → **Use this template → Create a new repository**, name it for example `acme-web`, and make it private. Do the same with `company-backend-starter` (`acme-api`).
+On GitHub, open [project-base-structure-frontend](https://github.com/projectinshahi/project-base-structure-frontend) → **Use this template → Create a new repository**, name it for example `acme-web`, and make it private. Do the same with [project-base-structure-backend](https://github.com/projectinshahi/project-base-structure-backend) (`acme-api`). A 404 page means your account has no access yet; ask the owner of the repositories.
+
+**No "Use this template" button?** The template option isn't switched on yet. Create two empty private repositories on GitHub and start from copies without the old history:
+
+```bash
+mkdir acme && cd acme
+git clone https://github.com/projectinshahi/project-base-structure-backend.git acme-api
+git clone https://github.com/projectinshahi/project-base-structure-frontend.git acme-web
+for app in acme-api acme-web; do
+  (cd $app && rm -rf .git && git init -b main && git add . &&
+    git commit -m "chore: start from the company starter" &&
+    git remote add origin https://github.com/<your-org>/$app.git && git push -u origin main)
+done
+```
+
+Then continue with step 3.
 
 ### 2. Clone both, side by side
 
@@ -36,7 +51,7 @@ nvm use
 node -v            # expected: v24.…
 ```
 
-Repeat `nvm use` in every new terminal, in both folders.
+Repeat `nvm use` in every new terminal, in both folders. On Windows, run all commands in Git Bash, and use `nvm install 24` and `nvm use 24`: nvm-windows doesn't read `.nvmrc`.
 
 ### 4. Install the dependencies
 
@@ -89,7 +104,7 @@ It creates the permissions, the roles `admin` and `user`, and sample categories.
 
 ### 10. Create the first administrator
 
-If you gave an administrator email in step 5, the account exists and its password is `SEED_ADMIN_PASSWORD` in the backend's `.env`. Otherwise set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (12 or more characters) there and run `npm run db:seed` again. Remove the password from `.env` after you have signed in.
+If you gave an administrator email in step 5, the account exists and its password is `SEED_ADMIN_PASSWORD` in the backend's `.env`. Otherwise set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (12 or more characters) there and run `npm run db:seed` again. After you have signed in, empty **both** variables; with only one of them set, every later seed stops with an error.
 
 ### 11. Start both apps
 
@@ -126,7 +141,7 @@ curl -i http://localhost:3000/api/v1/auth/me
 npm run verify                           # WEB and API
 npx playwright install chromium          # WEB, once
 npm run test:e2e                         # WEB
-npm run build && npm start               # WEB: try the production build
+npm run build && npm start               # WEB: the production build; stop "npm run dev" first
 ```
 
 **Expected:** everything passes.
@@ -155,13 +170,14 @@ In [src/config/site.ts](src/config/site.ts) change `name`, `companyName`, `descr
 
 In [src/styles/theme.css](src/styles/theme.css), change the _Brand_ block, once under `:root` (light) and once under `.dark`:
 
-| Token                  | Meaning                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| `--primary`            | Main brand color: buttons, links, active menu item          |
-| `--primary-foreground` | Text on top of it                                           |
-| `--primary-soft`       | Very light tint (very dark in dark mode) for selected items |
-| `--ring`               | Focus outline; usually the same as `--primary`              |
-| `--signal`             | Small warm accent: counters, unread dots                    |
+| Token                  | Meaning                                                                 |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `--primary`            | Main brand color: buttons, links, active menu item                      |
+| `--primary-foreground` | Text on top of it                                                       |
+| `--primary-soft`       | Very light tint (very dark in dark mode) for selected items             |
+| `--ring`               | Focus outline; usually the same as `--primary`. In the _Neutrals_ block |
+| `--signal`             | Small warm accent: counters, unread dots                                |
+| `--signal-foreground`  | Text on top of it                                                       |
 
 Then run `npm test`. It **fails if text becomes too hard to read**, in either theme. Components never contain colors of their own, so nothing else changes.
 
@@ -182,7 +198,7 @@ More in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
 { title: 'Orders', href: routes.orders, icon: ShoppingCart, permission: 'orders:read' },
 ```
 
-Add the address to [src/constants/routes.ts](src/constants/routes.ts). `permission` hides the entry from people who lack it.
+Import the icon from `lucide-react`. Add the address to [src/constants/routes.ts](src/constants/routes.ts). `permission` hides the entry from people who lack it.
 
 ### Features
 
@@ -248,8 +264,10 @@ It never reaches production, so you can also keep it.
 
 ### Replace or remove the marketing page
 
-- **No public site** (internal tool): set `publicSite: false` in `src/config/features.ts`. `/` then opens the dashboard. Nothing needs to be deleted.
+- **No public site** (internal tool): set `publicSite: false` in `src/config/features.ts`. `/` then opens the dashboard.
 - **Your own page:** write it in `src/app/(public)/page.tsx`, delete `src/features/marketing`, and adjust `publicNavigation`. Keep a page at `/`, because the error pages link to it.
+
+**In both cases**, change the browser tests that expect the sample page: the `public site` tests in `e2e/interactions.spec.ts` and the `home` line in `e2e/visual.spec.ts`. Delete them without a public site; adapt them to your own page. Otherwise `npm run test:e2e` and CI fail.
 
 With `publicSite: false` you may also delete the sample content: remove `src/features/marketing` and reduce `src/app/(public)/page.tsx` to
 
@@ -261,8 +279,6 @@ export default function HomePage() {
   redirect(routes.dashboard);
 }
 ```
-
-Then delete the `public site` tests in `e2e/interactions.spec.ts` and the `home` line in `e2e/visual.spec.ts`.
 
 ### Other sample data
 

@@ -74,12 +74,14 @@ brands: '/brands',
 { title: 'Brands', href: routes.brands, icon: Award, permission: 'brands:read' },
 ```
 
+Put the menu entry into a group of `adminNavigation` and import its icon from `lucide-react` at the top of the file. Add `'brand.created'` and the module's other audit actions to `src/features/audit-logs/audit-actions.ts`, so that the audit log's filter offers them.
+
 `src/app/(admin)/brands/page.tsx` stays tiny: page title, `RequirePermission`, your component. Pages under `(admin)` require sign-in; pages under `(public)` don't.
 
 ## 6. Tests
 
 - `brands.test.tsx`: the list loads, the form sends the right data, the backend's error appears at the field, buttons are hidden without permission.
-- Browser test: add your endpoints to `e2e/support/mock-api.ts` (copy the block marked `Sample module`), add the page to `PAGES` in `e2e/visual.spec.ts`, and copy `e2e/categories.spec.ts`.
+- Browser test: add your endpoints to `e2e/support/mock-api.ts` (copy the `categories:` permission line and both blocks marked `Sample module`; without the permission the mock answers 403), add the page to `PAGES` in `e2e/visual.spec.ts`, and copy `e2e/categories.spec.ts`.
 
 ```bash
 npx vitest run src/features/brands
