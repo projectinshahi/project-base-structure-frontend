@@ -20,6 +20,7 @@ Day-to-day work in this repository. First time here? Do [NEW_PROJECT_SETUP.md](N
 | `npm run format`, `format:check`        | Prettier, which also sorts Tailwind classes                        |
 | `npm run typecheck`                     | TypeScript                                                         |
 | `npm test`, `npm run test:watch`        | Unit and component tests                                           |
+| `npm run test:coverage`                 | The same, with a coverage report                                   |
 | `npm run test:e2e`                      | Browser tests ([TESTING.md](TESTING.md#browser-tests))             |
 | `npm run verify`                        | format check, lint, types, tests, build. Run it before every push. |
 | `npm run openapi:sync -- <path or URL>` | Copies the backend's API document and regenerates the types        |

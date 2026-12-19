@@ -15,11 +15,14 @@ Vitest with Testing Library, next to the code as `*.test.ts(x)`.
 ```bash
 npm test                                  # all
 npm run test:watch                        # re-run on change
+npm run test:coverage                     # report in coverage/index.html; fails below the floor
 npx vitest run src/features/users         # one folder
 npx vitest run -t "duplicate email"       # by name
 ```
 
 API calls are answered by [MSW](https://mswjs.io): `setupMockServer()` and `api(path)` from `src/test/msw.ts`, with sample data from `src/test/fixtures.ts`. A request without a handler fails the test. Start from `src/features/categories/categories.test.tsx`.
+
+The coverage number leaves out the browser tests, which are what covers most admin pages. The floor is set in `vitest.config.mts`.
 
 ## Browser tests
 
@@ -62,11 +65,11 @@ They check this app against a **copy** of the backend's rules. Before a release,
 
 `.github/workflows/ci.yml` runs on every pull request and on `main`:
 
-| Job       | Steps                                                                                                           |
-| --------- | --------------------------------------------------------------------------------------------------------------- |
-| `verify`  | install, format, lint, types, tests, build, API types match `openapi.json`, `npm audit` (high and critical)     |
-| `e2e`     | all browser tests; on failure, download `playwright-traces` and open it with `npx playwright show-trace <file>` |
-| `secrets` | scans the whole Git history for credentials                                                                     |
+| Job       | Steps                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `verify`  | install, format, lint, types, tests with coverage, build, API types match `openapi.json`, `npm audit` (high and critical) |
+| `e2e`     | all browser tests; on failure, download `playwright-traces` and open it with `npx playwright show-trace <file>`           |
+| `secrets` | scans the whole Git history for credentials                                                                               |
 
 ## Verification by another developer
 
