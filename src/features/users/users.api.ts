@@ -31,7 +31,7 @@ export const usersApi = api.injectEndpoints({
     createUser: build.mutation<User, CreateUserInput>({
       query: (data) => ({ url: '/users', method: 'POST', data }),
       transformResponse: unwrapData<User>,
-      invalidatesTags: [LIST],
+      invalidatesTags: [LIST, { type: 'Role', id: 'LIST' }], // roles show a user count
     }),
     updateUser: build.mutation<User, { id: string; name?: string; email?: string }>({
       query: ({ id, ...data }) => ({ url: `/users/${id}`, method: 'PATCH', data }),

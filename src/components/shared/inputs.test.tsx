@@ -46,4 +46,21 @@ describe('PhoneInput', () => {
     await userEvent.type(screen.getByLabelText('Phone'), '030 1234567');
     expect(onChange).toHaveBeenLastCalledWith('+49301234567');
   });
+
+  it('a pasted international number switches the country', async () => {
+    const onChange = vi.fn();
+    render(<Phone onChange={onChange} />);
+    await userEvent.click(screen.getByLabelText('Phone'));
+    await userEvent.paste('+39 06 1234 5678');
+    expect(onChange).toHaveBeenLastCalledWith('+390612345678'); // Italy keeps the 0
+    expect(screen.getByRole('combobox', { name: /Italy \+39/ })).toBeInTheDocument();
+  });
+
+  it('follows a value set from outside', () => {
+    const { rerender } = render(<PhoneInput value="" onValueChange={vi.fn()} aria-label="P" />);
+    rerender(<PhoneInput value="+4930123456" onValueChange={vi.fn()} aria-label="P" />);
+    expect(screen.getByLabelText('P')).toHaveValue('30123456');
+    rerender(<PhoneInput value="" onValueChange={vi.fn()} aria-label="P" />);
+    expect(screen.getByLabelText('P')).toHaveValue('');
+  });
 });

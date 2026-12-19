@@ -53,7 +53,8 @@ export function safeNextPath(raw: string | null | undefined, fallback: string): 
     return fallback;
   try {
     const url = new URL(raw, 'http://local.invalid');
-    if (url.origin !== 'http://local.invalid') return fallback;
+    // Checked again after normalization: "/x/..//evil.example" becomes "//evil.example".
+    if (url.origin !== 'http://local.invalid' || url.pathname.startsWith('//')) return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;

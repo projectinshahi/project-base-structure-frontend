@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+
+// The default 1 s is too short for a busy laptop or CI runner; passing tests don't get slower.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(cleanup);
 

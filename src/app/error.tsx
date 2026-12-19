@@ -16,7 +16,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Replace with an error reporting service (Phase 9).
+    // Replace with an error reporting service (Sentry or similar).
     console.error(error);
   }, [error]);
 

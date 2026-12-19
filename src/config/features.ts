@@ -16,5 +16,3 @@ export const features = {
   /** Component showcase at /showcase (always off in production builds). */
   showcase: isDevelopment,
 } as const;
-
-export type FeatureFlag = keyof typeof features;

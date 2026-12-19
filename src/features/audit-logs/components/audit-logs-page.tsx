@@ -93,7 +93,10 @@ const columns: DataTableColumn<AuditLog>[] = [
 /** Who did what, when: filters by event, target type and date, with full details per entry. */
 export function AuditLogsPage() {
   const table = useDataTableState({ defaultSort: { id: 'createdAt', desc: true } });
-  const { data, isLoading, isFetching, error, refetch } = useListAuditLogsQuery(table.query);
+  const { data, isLoading, isFetching, error, refetch } = useListAuditLogsQuery(table.query, {
+    // Every change anywhere adds entries, so never show a cached page.
+    refetchOnMountOrArgChange: true,
+  });
   const [detail, setDetail] = useState<AuditLog>();
   const [detailOpen, setDetailOpen] = useState(false);
   const action = table.filters.action as string | undefined;

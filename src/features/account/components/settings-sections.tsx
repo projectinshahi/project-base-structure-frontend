@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { RadioGroup } from 'radix-ui';
 import { useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -50,16 +51,18 @@ export function AppearanceCard() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div role="radiogroup" aria-label="Theme" className="grid gap-3 sm:grid-cols-3">
+        <RadioGroup.Root
+          aria-label="Theme"
+          value={mounted ? (theme ?? null) : null}
+          onValueChange={setTheme}
+          className="grid gap-3 sm:grid-cols-3"
+        >
           {THEMES.map(({ value, label, icon: Icon }) => {
             const checked = mounted && theme === value;
             return (
-              <button
+              <RadioGroup.Item
                 key={value}
-                type="button"
-                role="radio"
-                aria-checked={checked}
-                onClick={() => setTheme(value)}
+                value={value}
                 className={cn(
                   'flex items-center gap-3 rounded-lg border bg-card px-4 py-3 text-left text-sm font-medium transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/70',
                   checked && 'border-primary bg-primary-soft text-primary hover:bg-primary-soft',
@@ -67,10 +70,10 @@ export function AppearanceCard() {
               >
                 <Icon className="size-4" aria-hidden />
                 {label}
-              </button>
+              </RadioGroup.Item>
             );
           })}
-        </div>
+        </RadioGroup.Root>
       </CardContent>
     </Card>
   );

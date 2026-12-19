@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { type Country, getCountries, parsePhone } from '@/lib/phone';
+import { type Country, getCountries, parsePhone, toE164 } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 
 /**
@@ -61,9 +61,19 @@ export function PhoneInput({
     value ? parsePhone(value, countries).national : '',
   );
 
+  // Follow changes made outside this input (form reset, loaded data), but not our own echo.
+  const [known, setKnown] = useState(value);
+  if (value !== known) {
+    setKnown(value);
+    const parsed = parsePhone(value, countries);
+    if (parsed.country) setCountry(parsed.country);
+    setNational(value ? parsed.national : '');
+  }
+
   const emit = (next: Country, text: string) => {
-    const digits = text.replace(/\D/g, '').replace(/^0+/, '');
-    onValueChange(digits ? `+${next.dial}${digits}` : '');
+    const e164 = toE164(next, text);
+    setKnown(e164);
+    onValueChange(e164);
   };
 
   return (
@@ -119,9 +129,16 @@ export function PhoneInput({
         value={national}
         disabled={disabled}
         onChange={(e) => {
-          const text = e.target.value.replace(/[^\d\s()-]/g, '');
+          // A pasted or autofilled international number brings its own country.
+          const typed = e.target.value.trim();
+          const parsed = typed.startsWith('+') ? parsePhone(typed, countries) : undefined;
+          const next = parsed?.country ?? country;
+          const text = parsed?.country
+            ? parsed.national
+            : e.target.value.replace(/[^\d\s()-]/g, '');
+          setCountry(next);
           setNational(text);
-          emit(country, text);
+          emit(next, text);
         }}
         className="rounded-l-none"
         {...aria}

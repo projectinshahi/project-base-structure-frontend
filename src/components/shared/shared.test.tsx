@@ -38,8 +38,9 @@ describe('toListQuery', () => {
       pageSize: 50,
       q: 'ada',
       sort: '-createdAt',
-      createdFrom: '2026-01-05',
-      createdTo: '2026-02-09',
+      // Whole local days, as instants: correct in every time zone.
+      createdFrom: new Date(2026, 0, 5).toISOString(),
+      createdTo: new Date(2026, 1, 9, 23, 59, 59, 999).toISOString(),
       status: 'active,invited',
       role: 'admin',
     });

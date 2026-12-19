@@ -187,7 +187,12 @@ export function UsersPage() {
       });
     }
     if (can('users:reset-password')) {
-      actions.push({ label: 'Send password reset', icon: KeyRound, onSelect: open('reset') });
+      actions.push({
+        label: 'Send password reset',
+        icon: KeyRound,
+        onSelect: open('reset'),
+        disabled: self || u.status !== 'ACTIVE',
+      });
     }
     if (can('users:update-status')) {
       actions.push(
@@ -299,7 +304,10 @@ export function UsersPage() {
             size="sm"
             variant="outline"
             onClick={() => {
-              const rows = ids.flatMap((id) => selected.get(id) ?? []);
+              // Prefer the row on screen: it may have been edited since it was selected.
+              const rows = ids.flatMap(
+                (id) => data?.data.find((u) => u.id === id) ?? selected.get(id) ?? [],
+              );
               exportCsv(`users-${new Date().toISOString().slice(0, 10)}`, rows, CSV_COLUMNS);
               toast.success(`Exported ${rows.length.toString()} users`);
             }}
@@ -321,7 +329,10 @@ export function UsersPage() {
       />
 
       {can('users:create') && (
-        <CreateUserDialog {...dialogProps('create')} roleOptions={roleOptions} />
+        <CreateUserDialog
+          {...dialogProps('create')}
+          roleOptions={can('users:assign-roles') ? roleOptions : undefined}
+        />
       )}
       <EditUserDialog user={target} {...dialogProps('edit')} />
       {roleOptions && (

@@ -10,6 +10,16 @@ const DIAL_CODES =
 /** Which country a shared calling code means when only the number is known. */
 const PRIMARY: Record<string, string> = { '1': 'US', '7': 'RU', '39': 'IT', '262': 'RE' };
 
+/** Countries whose national numbers keep their leading 0 in international form. */
+const KEEPS_LEADING_ZERO = new Set(['IT', 'SM', 'VA']);
+
+/** Country + national number as typed → E.164 ("" when empty). */
+export function toE164(country: Pick<Country, 'code' | 'dial'>, national: string): string {
+  const digits = national.replace(/\D/g, '');
+  const significant = KEEPS_LEADING_ZERO.has(country.code) ? digits : digits.replace(/^0+/, '');
+  return significant ? `+${country.dial}${significant}` : '';
+}
+
 export interface Country {
   /** ISO 3166-1 alpha-2, e.g. "DE". */
   code: string;

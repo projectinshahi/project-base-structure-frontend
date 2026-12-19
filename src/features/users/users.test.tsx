@@ -122,4 +122,54 @@ describe('UsersPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     expect(await within(dialog).findByText('This email is already in use')).toBeInTheDocument();
   });
+
+  it('role changes cancelled for one user never reach the next one', async () => {
+    server.use(
+      http.get(api('/users'), () => HttpResponse.json(page([adminUser(1), adminUser(2)]))),
+      http.get(api('/roles'), () => HttpResponse.json(ok(roles))),
+    );
+    renderAs(['users:read', 'users:assign-roles', 'roles:read']);
+    const openRoles = async (name: string) => {
+      await userEvent.click(await screen.findByRole('button', { name: `Actions for ${name}` }));
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Change roles' }));
+      return screen.findByRole('dialog');
+    };
+    let dialog = await openRoles('Person 1');
+    await userEvent.click(within(dialog).getByRole('combobox', { name: /Roles/ }));
+    await userEvent.click(await screen.findByRole('option', { name: /admin/ }));
+    await userEvent.keyboard('{Escape}');
+    expect(within(dialog).getByText('admin')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    dialog = await openRoles('Person 2');
+    expect(within(dialog).queryByText('admin')).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Save roles' })).toBeDisabled();
+  });
+
+  it('returns to the last page when the current one disappears', async () => {
+    const pages: string[] = [];
+    let total = 21;
+    server.use(
+      http.get(api('/users'), ({ request }) => {
+        const current = new URL(request.url).searchParams.get('page') ?? '';
+        pages.push(current);
+        const rows = current === '1' ? [adminUser(1)] : total > 20 ? [adminUser(21)] : [];
+        return HttpResponse.json(page(rows, total));
+      }),
+      http.patch(api(`/users/${adminUser(21).id}`), () => {
+        total = 20; // someone removed the last row meanwhile
+        return HttpResponse.json(ok(adminUser(21)));
+      }),
+    );
+    renderAs(['users:read', 'users:update']);
+    await userEvent.click(await screen.findByRole('button', { name: /next page/i }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Actions for Person 21' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit details' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText(/Full name/), 'x');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(pages.at(-1)).toBe('1'));
+    expect(await screen.findByText('Person 1')).toBeInTheDocument();
+  });
 });

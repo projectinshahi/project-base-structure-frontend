@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import { FormField } from '@/components/shared/field';
@@ -33,10 +33,8 @@ export function VerifyEmail({ token }: { token: string | undefined }) {
   const started = useRef(false);
   const { status } = useAuth();
 
-  useEffect(() => {
-    // Tokens are single-use: never send the same one twice (React may run effects twice in dev).
-    if (!token || started.current) return;
-    started.current = true;
+  const verify = useCallback(() => {
+    if (!token) return;
     verifyEmail({ token })
       .unwrap()
       .then(
@@ -47,6 +45,13 @@ export function VerifyEmail({ token }: { token: string | undefined }) {
         },
       );
   }, [token, verifyEmail]);
+
+  useEffect(() => {
+    // Tokens are single-use: never send the same one twice (React may run effects twice in dev).
+    if (started.current) return;
+    started.current = true;
+    verify();
+  }, [verify]);
 
   if (state === 'verifying') return <LoadingState label="Confirming your email…" />;
 
@@ -69,6 +74,27 @@ export function VerifyEmail({ token }: { token: string | undefined }) {
     );
   }
 
+  // Not the link's fault: the token is unused, so the same link can be tried again.
+  if (state === 'failed' && error && (isUnavailableError(error) || error.status === 429)) {
+    return (
+      <div className="space-y-6">
+        <AuthHeading title="Couldn’t confirm your email yet">
+          {error.status === 429 ? error.message : 'Can’t reach the server. Your link still works.'}
+        </AuthHeading>
+        <Button
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            setState('verifying');
+            verify();
+          }}
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-7">
       <AuthHeading
@@ -79,14 +105,12 @@ export function VerifyEmail({ token }: { token: string | undefined }) {
           : 'Enter your email and we’ll send a new confirmation link.'}
       </AuthHeading>
       {state === 'failed' && error && (
-        <Alert variant={isUnavailableError(error) ? 'destructive' : 'warning'}>
+        <Alert variant="warning">
           <CircleAlert />
           <AlertTitle>
-            {isUnavailableError(error)
-              ? 'Can’t reach the server'
-              : error.code === 'FORBIDDEN'
-                ? 'Email confirmation is turned off'
-                : 'Expired, used or incomplete'}
+            {error.code === 'FORBIDDEN'
+              ? 'Email confirmation is turned off'
+              : 'Expired, used or incomplete'}
           </AlertTitle>
           <AlertDescription>
             {error.code === 'FORBIDDEN'

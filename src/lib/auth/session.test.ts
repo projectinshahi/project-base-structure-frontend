@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/lib/api/client';
 import { normalizeApiError } from '@/lib/api/errors';
 import { authToken, currentUser, fail, ok } from '@/test/fixtures';
@@ -85,6 +85,53 @@ describe('session restore', () => {
       await restoreSession();
       expect(events.at(-1)).toBe('unavailable');
     }
+  });
+});
+
+const rateLimited = () =>
+  HttpResponse.json(fail('RATE_LIMITED', 'Too many requests'), { status: 429 });
+
+describe('a session only ends when the server says so', () => {
+  it('a rate-limited refresh keeps the session, on reload and during a request', async () => {
+    server.use(protectedEndpoint(new Set()), http.post(api('/auth/refresh'), rateLimited));
+    const { events } = recordEvents();
+    await restoreSession();
+    expect(events).toEqual(['restoring', 'unavailable']);
+
+    startSession(authToken('access-1'), { broadcast: false });
+    const error = await apiClient.get('/things').catch((e: unknown) => normalizeApiError(e));
+    expect(error).toMatchObject({ status: 429 });
+    expect(getAccessToken()).toBe('access-1');
+  });
+
+  it('a refresh that finishes after signing out does not bring the session back', async () => {
+    const refresh = { calls: 0 };
+    server.use(
+      protectedEndpoint(new Set()),
+      refreshEndpoint(refresh, new Set(), 80),
+      http.post(api('/auth/logout'), () => new HttpResponse(null, { status: 204 })),
+    );
+    startSession(authToken('access-1'), { broadcast: false });
+    const { events, reasons } = recordEvents();
+    const request = apiClient.get('/things').catch(() => 'failed');
+    await vi.waitFor(() => expect(refresh.calls).toBe(1));
+    await signOut();
+    expect(await request).toBe('failed');
+    expect(getAccessToken()).toBeNull();
+    expect(events).not.toContain('authenticated');
+    expect(reasons).toEqual(['signed-out']); // not overwritten by "expired"
+  });
+
+  it('ends the session when a changed email must be confirmed first', async () => {
+    server.use(
+      http.get(api('/things'), () =>
+        HttpResponse.json(fail('EMAIL_NOT_VERIFIED', 'Verify first'), { status: 403 }),
+      ),
+    );
+    startSession(authToken('access-1'), { broadcast: false });
+    const { reasons } = recordEvents();
+    await expect(apiClient.get('/things')).rejects.toBeDefined();
+    expect(reasons).toEqual(['unverified']);
   });
 });
 
@@ -214,8 +261,11 @@ describe('sign-out', () => {
     expect(getAccessToken()).toBeNull();
   });
 
-  it('still clears the local session when the server is unreachable, and says so', async () => {
-    server.use(http.post(api('/auth/logout'), () => HttpResponse.error()));
+  it.each([
+    ['unreachable', () => HttpResponse.error()],
+    ['refusing', rateLimited],
+  ])('clears the local session when the server is %s, and says so', async (_name, respond) => {
+    server.use(http.post(api('/auth/logout'), respond));
     startSession(authToken('access-1'), { broadcast: false });
     expect(await signOut()).toBe(false);
     expect(getAccessToken()).toBeNull();

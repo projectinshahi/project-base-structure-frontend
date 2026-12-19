@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -25,6 +26,22 @@ export function pageWindow(page: number, totalPages: number): (number | '…')[]
     result.push(p);
   }
   return result;
+}
+
+/**
+ * Goes to the last page when the current one no longer exists, e.g. after deleting its only row.
+ * `total` undefined = not loaded yet.
+ */
+export function useClampedPage(
+  page: number,
+  pageSize: number,
+  total: number | undefined,
+  onPageChange: (page: number) => void,
+) {
+  const last = total === undefined ? page : Math.max(1, Math.ceil(total / pageSize));
+  useEffect(() => {
+    if (page > last) onPageChange(last);
+  }, [page, last, onPageChange]);
 }
 
 /** Server-side pagination: range summary, page size, and page navigation. */

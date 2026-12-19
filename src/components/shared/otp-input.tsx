@@ -17,7 +17,7 @@ export function OtpInput({
   alphanumeric = false,
   disabled,
   className,
-  'aria-label': ariaLabel = 'One-time code',
+  'aria-label': ariaLabel,
   ...aria
 }: {
   length?: number;
@@ -67,7 +67,8 @@ export function OtpInput({
       ))}
       <input
         {...aria}
-        aria-label={ariaLabel}
+        // With an id, the field's <label> names the input.
+        aria-label={ariaLabel ?? (aria.id ? undefined : 'One-time code')}
         value={value}
         disabled={disabled}
         inputMode={alphanumeric ? 'text' : 'numeric'}

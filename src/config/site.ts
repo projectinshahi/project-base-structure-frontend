@@ -8,7 +8,6 @@ const name = env.NEXT_PUBLIC_APP_NAME ?? 'Company Starter';
 
 export const site = {
   name,
-  shortName: 'Starter',
   companyName: 'Your Company',
   description: 'A calm, fast workspace for running the business: people, data and operations.',
   url: env.NEXT_PUBLIC_APP_URL,
@@ -28,9 +27,5 @@ export const site = {
     keywords: ['dashboard', 'admin', 'operations'],
     locale: 'en_US',
     twitterHandle: undefined as string | undefined,
-  },
-  social: {
-    github: undefined as string | undefined,
-    linkedin: undefined as string | undefined,
   },
 } as const;

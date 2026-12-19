@@ -13,19 +13,26 @@ if (apiProxyTarget && !/^https?:\/\//.test(apiProxyTarget)) {
   throw new Error('API_PROXY_TARGET must be an http(s) URL, e.g. http://localhost:4000');
 }
 
+if (!isDev && !apiProxyTarget && !/^https?:/.test(process.env.NEXT_PUBLIC_API_BASE_URL ?? '')) {
+  // Rewrites are fixed at build time: setting the variable only for `next start` has no effect.
+  console.warn(
+    'API_PROXY_TARGET is not set for this build: /api requests will return 404 unless a proxy in ' +
+      'front of this app routes them to the backend. See ENV_SETUP.md.',
+  );
+}
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-  // Script/style sources are not restricted yet: a nonce-based policy needs a proxy (Phase 9).
+  // Script/style sources are not restricted: that needs per-request nonces, which turn off static
+  // rendering. See SECURITY.md before adding a stricter policy.
   {
     key: 'Content-Security-Policy',
     value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   },
-  ...(isDev
-    ? []
-    : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]),
+  ...(isDev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }]),
 ];
 
 const nextConfig: NextConfig = {

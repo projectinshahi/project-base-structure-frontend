@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -51,6 +51,7 @@ export function MultiSelect({
   'aria-label'?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const valueId = useId();
   const selected = options.filter((o) => value.includes(o.value));
   const toggle = (v: string) =>
     onValueChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
@@ -68,8 +69,10 @@ export function MultiSelect({
             className,
           )}
           {...aria}
+          // The field label replaces the button's text as its name, so the choice is described.
+          aria-describedby={[valueId, aria['aria-describedby']].filter(Boolean).join(' ')}
         >
-          <span className="flex min-w-0 flex-wrap items-center gap-1">
+          <span id={valueId} className="flex min-w-0 flex-wrap items-center gap-1">
             {selected.length === 0 && <span className="text-muted-foreground">{placeholder}</span>}
             {selected.slice(0, maxVisible).map((o) => (
               <Badge key={o.value} variant="secondary" className="max-w-40 truncate">

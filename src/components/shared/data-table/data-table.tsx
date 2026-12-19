@@ -35,7 +35,7 @@ import { cn } from '@/lib/utils';
 import { type DateRange, DateRangePicker } from '../date-picker';
 import { EmptyState } from '../empty-state';
 import { ErrorState } from '../error-state';
-import { Pagination } from '../pagination';
+import { Pagination, useClampedPage } from '../pagination';
 import { SearchInput } from '../search-input';
 import type { DataTableColumn, RowAction, SortState } from './types';
 
@@ -123,6 +123,12 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const [hidden, setHidden] = useState<Set<string>>(
     () => new Set(columns.filter((c) => c.defaultHidden).map((c) => c.id)),
+  );
+  useClampedPage(
+    page,
+    pageSize,
+    isLoading || isFetching || error ? undefined : total,
+    onPageChange,
   );
   const visible = useMemo(() => columns.filter((c) => !hidden.has(c.id)), [columns, hidden]);
   const hideable = columns.filter((c) => c.hideable !== false);

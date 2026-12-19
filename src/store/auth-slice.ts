@@ -54,9 +54,6 @@ export const authSlice = createSlice({
       state.status = 'unavailable';
       state.unavailableMessage = action.payload;
     },
-    endReasonSeen(state) {
-      state.endReason = null;
-    },
   },
 });
 

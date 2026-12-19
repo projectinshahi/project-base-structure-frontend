@@ -29,6 +29,10 @@ const END_REASONS = {
     title: 'Your account is deactivated',
     text: 'Contact your administrator if you think this is a mistake.',
   },
+  unverified: {
+    title: 'Confirm your new email address',
+    text: 'Open the link we sent to it, then sign in. If it didn’t arrive, sign in to get a new one.',
+  },
   'signed-out': { title: 'You’re signed out', text: 'Sign in again whenever you’re ready.' },
 } as const;
 

@@ -13,6 +13,8 @@ export function makeStore(preloadedState?: Partial<RootState>) {
   const store = configureStore({
     reducer: rootReducer,
     preloadedState,
+    // Mutation arguments include passwords: never expose them in production.
+    devTools: process.env.NODE_ENV !== 'production',
     middleware: (getDefault) => getDefault().concat(api.middleware),
   });
   setupListeners(store.dispatch);

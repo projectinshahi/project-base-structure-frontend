@@ -12,6 +12,8 @@ describe('safeNextPath', () => {
       'users',
       '//evil.example',
       '/\\evil.example',
+      '/x/..//evil.example/login',
+      '/.//evil.example',
       'https://evil.example',
       'javascript:alert(1)',
     ]) {

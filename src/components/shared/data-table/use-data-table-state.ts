@@ -18,8 +18,10 @@ export interface DataTableQueryState {
   filters: FilterValues;
 }
 
-const isoDay = (d: Date) =>
-  `${d.getFullYear().toString()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** Start or end of a calendar day in the user's time zone, as an instant the backend can compare. */
+const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString();
+const dayEnd = (d: Date) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).toISOString();
 
 /**
  * Table state → the backend's list query standard
@@ -30,8 +32,8 @@ export function toListQuery(state: DataTableQueryState): ListQuery {
   const q = state.search.trim();
   if (q) query.q = q;
   if (state.sort) query.sort = `${state.sort.desc ? '-' : ''}${state.sort.id}`;
-  if (state.dateRange?.from) query.createdFrom = isoDay(state.dateRange.from);
-  if (state.dateRange?.to) query.createdTo = isoDay(state.dateRange.to);
+  if (state.dateRange?.from) query.createdFrom = dayStart(state.dateRange.from);
+  if (state.dateRange?.to) query.createdTo = dayEnd(state.dateRange.to);
   for (const [key, value] of Object.entries(state.filters)) {
     const joined = typeof value === 'string' ? value : value?.join(',');
     if (joined) query[key] = joined;

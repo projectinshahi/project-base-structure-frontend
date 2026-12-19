@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { DataState } from '@/components/shared/data-state';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader } from '@/components/shared/page-header';
-import { Pagination } from '@/components/shared/pagination';
+import { Pagination, useClampedPage } from '@/components/shared/pagination';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,6 +31,12 @@ export function NotificationsPage() {
     pageSize: PAGE_SIZE,
     ...(filter === 'unread' ? { unread: 'true' } : {}),
   });
+  useClampedPage(
+    page,
+    PAGE_SIZE,
+    list.isFetching ? undefined : list.data?.meta.totalItems,
+    setPage,
+  );
   const unread = useUnreadNotificationCountQuery();
   const [markRead] = useMarkNotificationReadMutation();
   const [markAll, markAllState] = useMarkAllNotificationsReadMutation();
