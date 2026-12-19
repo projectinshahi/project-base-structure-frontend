@@ -15,7 +15,7 @@ Run `npm run dev` and open **/showcase** to see every token and component in bot
 | Tokens           | [src/styles/theme.css](../src/styles/theme.css)     | Every color (light and `.dark`), radius, shadows, layout sizes. **The only place colors are defined.**                                                                  |
 | Tailwind mapping | [src/styles/globals.css](../src/styles/globals.css) | `@theme inline` maps tokens to utilities (`bg-primary`, `text-muted-foreground`, `shadow-sm`, `font-display`…), base styles, `bg-blueprint`, `tabular`, reduced motion. |
 | Fonts            | [src/config/fonts.ts](../src/config/fonts.ts)       | Three families via `next/font`, exposed as `--font-heading`, `--font-body`, `--font-code`.                                                                              |
-| Brand and SEO    | [src/config/site.ts](../src/config/site.ts)         | Name, company, description, logo paths, support email, SEO and social settings.                                                                                         |
+| Brand and SEO    | [src/config/site.ts](../src/config/site.ts)         | Name, company, description, logo paths, support email, SEO settings.                                                                                                    |
 | Theme behavior   | [src/config/theme.ts](../src/config/theme.ts)       | Default theme (system), storage key.                                                                                                                                    |
 | Formats          | [src/config/formats.ts](../src/config/formats.ts)   | Locale, time zone, date/time formats, currency, page sizes.                                                                                                             |
 
@@ -106,8 +106,8 @@ Interaction rules every component follows:
 
 ## Branding guide (new project)
 
-1. **Name and copy:** edit [src/config/site.ts](../src/config/site.ts): `name`, `shortName`,
-   `companyName`, `description`, `supportEmail`, `seo`, `social`. Per deployment, `NEXT_PUBLIC_APP_NAME`
+1. **Name and copy:** edit [src/config/site.ts](../src/config/site.ts): `name`,
+   `companyName`, `description`, `supportEmail`, `seo`. Per deployment, `NEXT_PUBLIC_APP_NAME`
    overrides the name.
 2. **Colors:** edit the _Brand_ block in [src/styles/theme.css](../src/styles/theme.css), in both
    `:root` and `.dark`:
