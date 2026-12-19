@@ -164,6 +164,7 @@ export function createMockApi(options: MockApiOptions = {}) {
     tokens: new Set<string>(),
     tokenCounter: 0,
     refreshCalls: 0,
+    lastRequestAt: 0,
     /** Requests the mock had no handler for (tests assert this stays empty). */
     unhandled: [] as string[],
     users,
@@ -246,6 +247,7 @@ export function createMockApi(options: MockApiOptions = {}) {
   };
 
   async function handle(route: Route) {
+    state.lastRequestAt = Date.now();
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api\/v1/, '');

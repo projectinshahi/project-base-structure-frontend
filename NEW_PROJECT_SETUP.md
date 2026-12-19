@@ -196,7 +196,13 @@ Switches: [ENV_SETUP.md → Feature flags](ENV_SETUP.md#guide-feature-flags). Si
 
 ## Part 3: remove what you don't need
 
-Each removal is independent. Commit before you start, and run `npm run verify` afterwards.
+Each removal is independent. Commit before you start. Afterwards stop the development server and run:
+
+```bash
+rm -rf .next        # the old build cache still refers to the deleted pages
+npm run format
+npm run verify
+```
 
 ### Remove the sample module
 

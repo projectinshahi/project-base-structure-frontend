@@ -15,7 +15,7 @@ perl -pi -e 's/categories/brands/g; s/Categories/Brands/g; s/category/brand/g; s
   src/features/brands/*.* src/features/brands/components/*.* "src/app/(admin)/brands/page.tsx"
 ```
 
-(On Windows use Git Bash.) Then do the steps below. Delete the "SAMPLE MODULE" comments.
+(On Windows use Git Bash.) Run `npm run format` afterwards, because the new names change the line lengths. Then do the steps below. Delete the "SAMPLE MODULE" comments.
 
 ## 1. Types from the API
 

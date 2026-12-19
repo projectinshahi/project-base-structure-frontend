@@ -18,6 +18,13 @@ async function signIn(page: Page, path = '/login') {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
+/**
+ * Wait until the page has stopped calling the API. Headings show before their data arrives, so
+ * without this a request still on its way meets the expired token before the test's next click.
+ */
+const apiQuiet = (api: ReturnType<typeof createMockApi>) =>
+  expect.poll(() => Date.now() - api.state.lastRequestAt).toBeGreaterThan(1000);
+
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' }).first();
 
 test.describe('sign-in and session', () => {
@@ -85,6 +92,7 @@ test.describe('sign-in and session', () => {
     const api = await setup(page);
     await signIn(page);
     await expect(page.getByText('Total users')).toBeVisible();
+    await apiQuiet(api);
     api.expireAccessTokens();
     const before = api.state.refreshCalls;
 
@@ -99,6 +107,7 @@ test.describe('sign-in and session', () => {
     const api = await setup(page);
     await signIn(page);
     await expect(page.getByText('Total users')).toBeVisible();
+    await apiQuiet(api);
     api.expireAccessTokens();
     api.state.signedIn = false; // refresh cookie revoked too
     await nav(page).getByRole('link', { name: 'Users' }).click();
